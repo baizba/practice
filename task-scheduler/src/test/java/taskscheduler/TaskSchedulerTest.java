@@ -1,0 +1,56 @@
+package taskscheduler;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+class TaskSchedulerTest {
+
+    @Test
+    void executePendingTasks() {
+        ArrayList<String> schedulerResults = new ArrayList<>(10);
+
+        //prepare 3 tasks with delays
+        TaskScheduler scheduler = new TaskScheduler();
+        scheduler.schedule(() -> schedulerResults.add("Running Task 1"), 800);
+        scheduler.schedule(() -> schedulerResults.add("Running Task 2"), 500);
+        scheduler.schedule(() -> schedulerResults.add("Running Task 3"), 300);
+
+        // after 400 ms only 1 Task 3 should run
+        sleep(400);
+        scheduler.executePendingTasks();
+
+        Assertions.assertEquals(1, schedulerResults.size());
+        Assertions.assertEquals(
+                List.of("Running Task 3"),
+                schedulerResults
+        );
+
+        //after another 500 ms only 1 Task 2 should run
+        sleep(500);
+        scheduler.executePendingTasks();
+
+        Assertions.assertEquals(
+                List.of("Running Task 3", "Running Task 1", "Running Task 2"),
+                schedulerResults
+        );
+
+        //this should do nothing as the tasks are already executed
+        schedulerResults.clear();
+        sleep(1000);
+        scheduler.executePendingTasks();
+
+        Assertions.assertEquals(0, schedulerResults.size());
+    }
+
+    private void sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+}
