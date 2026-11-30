@@ -26,4 +26,8 @@ public class Task {
             throw new IllegalArgumentException("Timestamp must be non-negative");
         return timestamp - createdAt >= delay;
     }
+
+    public long getExecutionTimestamp() {
+        return createdAt + delay;
+    }
 }

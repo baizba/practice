@@ -1,27 +1,30 @@
 package taskscheduler;
 
-import java.util.Iterator;
-import java.util.LinkedList;
+import java.util.Comparator;
+import java.util.PriorityQueue;
 
 public class TaskScheduler {
 
-    private final LinkedList<Task> tasks = new LinkedList<>();
+    private final PriorityQueue<Task> taskQueue = new PriorityQueue<>(Comparator.comparingLong(Task::getExecutionTimestamp));
 
     public void schedule(Runnable task, long delayMillis) {
-        tasks.add(new Task(task, delayMillis));
+        taskQueue.add(new Task(task, delayMillis));
     }
 
     public void executePendingTasks() {
         long currentTimestamp = System.currentTimeMillis();
-        Iterator<Task> iterator = tasks.iterator();
 
-        while (iterator.hasNext()) {
-            Task task = iterator.next();
+        while (!taskQueue.isEmpty()) {
+            //peak gets highest prio element without removing it
+            Task highestPrioTask = taskQueue.peek();
 
-            if (task.isDue(currentTimestamp)) {
-                task.execute();
-                iterator.remove();
+            //since tasks are now ordered, if the first is not die then no other is due so we can stop
+            if (!highestPrioTask.isDue(currentTimestamp)) {
+                return;
             }
+
+            //poll removes the highest prio element
+            taskQueue.poll().execute();
         }
     }
 }

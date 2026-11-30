@@ -33,7 +33,7 @@ class TaskSchedulerTest {
         scheduler.executePendingTasks();
 
         Assertions.assertEquals(
-                List.of("Running Task 3", "Running Task 1", "Running Task 2"),
+                List.of("Running Task 3", "Running Task 2", "Running Task 1"),
                 schedulerResults
         );
 
