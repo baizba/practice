@@ -14,8 +14,22 @@ public class TaskScheduler {
     private final Thread automaticExecutor = new Thread(() -> {
         while (isRunning) {
             try {
+                synchronized (TaskScheduler.this) {
+                    while (taskQueue.isEmpty() && isRunning) {
+                        TaskScheduler.this.wait();
+                    }
+                }
+
+                //just in case there was a call to stop in meantime
+                if (!isRunning) {
+                    return;
+                }
+
                 TaskScheduler.this.executePendingTasks();
                 Thread.sleep(10);
+            } catch (InterruptedException e) {
+                //This can happen if we interrupt while waiting, this is normal for us
+                isRunning = false;
             } catch (Exception e) {
                 isRunning = false;
                 throw new RuntimeException(e);
@@ -25,6 +39,7 @@ public class TaskScheduler {
 
     public synchronized void schedule(Runnable task, long delayMillis) {
         taskQueue.add(new Task(task, delayMillis));
+        notifyAll();
     }
 
     /**
@@ -69,5 +84,17 @@ public class TaskScheduler {
 
     public void stop() {
         isRunning = false;
+        automaticExecutor.interrupt();
+        safeJoin();
+    }
+
+    private void safeJoin() {
+        try {
+            automaticExecutor.join();
+        } catch (InterruptedException e) {
+            //re-set the interrupted flag again for the current thread, check javadoc of join()
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(e);
+        }
     }
 }
