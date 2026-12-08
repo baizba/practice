@@ -82,6 +82,30 @@ class TaskSchedulerTest {
         scheduler.stop();
     }
 
+    @Test
+    void test_scheduling() {
+        ArrayList<String> schedulerResults = new ArrayList<>(10);
+
+        //prepare 3 tasks with delays
+        TaskScheduler scheduler = new TaskScheduler();
+        scheduler.schedule(() -> schedulerResults.add("Task delayed 10s"), 10_000);
+
+        scheduler.start();
+
+        sleep(1_000);
+
+        scheduler.schedule(() -> schedulerResults.add("Task delayed 500ms"), 500);
+
+        sleep(1_000);
+
+        Assertions.assertEquals(1, schedulerResults.size());
+        Assertions.assertEquals(
+                List.of("Task delayed 500ms"),
+                schedulerResults
+        );
+    }
+
+
     private void sleep(long millis) {
         try {
             Thread.sleep(millis);

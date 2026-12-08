@@ -26,7 +26,17 @@ public class TaskScheduler {
                 }
 
                 TaskScheduler.this.executePendingTasks();
-                Thread.sleep(10);
+
+                //check when is the next task scheduled and wait so long
+                synchronized (TaskScheduler.this) {
+                    Task nextTask = taskQueue.peek();
+                    if (nextTask != null) {
+                        long waitTime = nextTask.getExecutionTimestamp() - System.currentTimeMillis();
+                        if (waitTime > 0) {
+                            TaskScheduler.this.wait(waitTime);
+                        }
+                    }
+                }
             } catch (InterruptedException e) {
                 //This can happen if we interrupt while waiting, this is normal for us
                 isRunning = false;
